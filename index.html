@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NLP 기초와 문제 정의 복습 퀴즈</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --border: #e2e8f0;
+      --correct-bg: #dcfce7;
+      --correct-border: #16a34a;
+      --correct-text: #166534;
+      --wrong-bg: #fee2e2;
+      --wrong-border: #dc2626;
+      --wrong-text: #991b1b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      display: flex;
+      justify-content: center;
+      padding: 20px 14px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 680px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      gap: 10px;
+    }
+
+    .title {
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    .progress-text {
+      font-size: 0.9rem;
+      color: var(--muted);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 22px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--primary);
+      transition: width 0.25s ease;
+    }
+
+    .question {
+      font-size: 1.05rem;
+      font-weight: 600;
+      margin-bottom: 18px;
+      word-break: keep-all;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      padding: 13px 16px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      background: #ffffff;
+      color: var(--text);
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      word-break: keep-all;
+      line-height: 1.45;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: #eff6ff;
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    .option-btn.correct {
+      background: var(--correct-bg);
+      border-color: var(--correct-border);
+      color: var(--correct-text);
+      font-weight: 600;
+    }
+
+    .option-btn.wrong {
+      background: var(--wrong-bg);
+      border-color: var(--wrong-border);
+      color: var(--wrong-text);
+      font-weight: 600;
+    }
+
+    .feedback {
+      margin-top: 18px;
+      padding: 14px 16px;
+      border-radius: 10px;
+      background: #f1f5f9;
+      border-left: 4px solid var(--primary);
+      font-size: 0.92rem;
+      display: none;
+      word-break: keep-all;
+    }
+
+    .feedback strong {
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .feedback.is-correct {
+      background: #f0fdf4;
+      border-left-color: var(--correct-border);
+    }
+
+    .feedback.is-wrong {
+      background: #fef2f2;
+      border-left-color: var(--wrong-border);
+    }
+
+    .actions {
+      margin-top: 20px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .btn {
+      padding: 10px 18px;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: var(--text);
+    }
+
+    .btn-secondary:hover {
+      background: #cbd5e1;
+    }
+
+    .result-box {
+      text-align: center;
+      padding: 16px 0 8px;
+    }
+
+    .score-circle {
+      font-size: 2.3rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin: 12px 0;
+    }
+
+    .result-msg {
+      color: var(--muted);
+      margin-bottom: 22px;
+      font-size: 0.98rem;
+    }
+
+    .result-actions {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .wrong-list {
+      margin-top: 24px;
+      text-align: left;
+      border-top: 1px solid var(--border);
+      padding-top: 18px;
+    }
+
+    .wrong-list h3 {
+      font-size: 1rem;
+      margin-bottom: 12px;
+    }
+
+    .wrong-item {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      font-size: 0.9rem;
+      word-break: keep-all;
+    }
+
+    .wrong-item .q {
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .wrong-item .a {
+      color: var(--correct-text);
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .wrong-item .e {
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container" id="app">
+    <div id="quiz-view">
+      <div class="header">
+        <div class="title">NLP 기초와 문제 정의 퀴즈</div>
+        <div class="progress-text" id="progress-text">1 / 10</div>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+      <div class="question" id="question"></div>
+      <div class="options" id="options"></div>
+      <div class="feedback" id="feedback"></div>
+      <div class="actions">
+        <button class="btn btn-primary" id="next-btn" style="display: none;">다음 문제</button>
+      </div>
+    </div>
+
+    <div id="result-view" style="display: none;">
+      <div class="result-box">
+        <div class="title">퀴즈 결과</div>
+        <div class="score-circle" id="score-text">0 / 10</div>
+        <div class="result-msg" id="result-msg"></div>
+        <div class="result-actions">
+          <button class="btn btn-primary" id="retry-wrong-btn" style="display: none;">틀린 문제만 다시 풀기</button>
+          <button class="btn btn-secondary" id="restart-btn">전체 다시 풀기</button>
+        </div>
+        <div class="wrong-list" id="wrong-list" style="display: none;">
+          <h3>오답 노트</h3>
+          <div id="wrong-items-container"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const ALL_QUESTIONS = [
+      {
+        question: "다음 중 자연어의 '자의성(Arbitrariness)'과 관련하여 컴퓨터가 언어를 처리할 때 겪게 되는 문제로 가장 적절한 것은?",
+        options: [
+          "글자의 모양만으로는 단어의 의미가 비슷한지 알기 어렵다.",
+          "문장의 길이가 길어질수록 가능한 문장의 수가 줄어든다.",
+          "문법 규칙을 하나라도 어기면 컴퓨터가 절대 해석할 수 없다.",
+          "모든 단어는 소리와 뜻이 1:1로 고정되어 있어 새로운 말이 생기지 않는다."
+        ],
+        answer: "글자의 모양만으로는 단어의 의미가 비슷한지 알기 어렵다.",
+        explanation: "'사과-사고'는 글자가 비슷해도 뜻이 다르고, '사과-능금'은 글자가 달라도 뜻이 비슷합니다. 글자 모양과 뜻이 무관한 자의성 때문입니다."
+      },
+      {
+        question: "한국어가 '교착어(Agglutinative Language)'이기 때문에 영어 중심의 NLP 방법을 그대로 적용했을 때 생기는 문제로 가장 적절한 것은?",
+        options: [
+          "단어에 조사나 어미가 붙어 띄어쓰기만으로는 같은 단어를 하나로 묶기 어렵다.",
+          "어순이 엄격하게 고정되어 있어 단어 순서를 바꾸면 뜻이 완전히 달라진다.",
+          "주어와 목적어가 절대 생략되지 않아 문장이 지나치게 길어진다.",
+          "단어의 모양이 문장 위치와 관계없이 항상 똑같다."
+        ],
+        answer: "단어에 조사나 어미가 붙어 띄어쓰기만으로는 같은 단어를 하나로 묶기 어렵다.",
+        explanation: "'학교에', '학교는', '학교가'처럼 조사가 붙기 때문에 띄어쓰기로 나누면 모두 다른 단어로 취급됩니다."
+      },
+      {
+        question: "다음 중 NLP task를 '출력의 모양'으로 분류했을 때, 그 연결이 올바르게 짝지어진 것은?",
+        options: [
+          "개체명 인식(NER) — 글의 일부 구간(Span)과 종류",
+          "감정 분류 — 단어마다 값 하나",
+          "품사 태깅 — 글 전체에 값 하나",
+          "번역 — 두 글의 관계 판단"
+        ],
+        answer: "개체명 인식(NER) — 글의 일부 구간(Span)과 종류",
+        explanation: "감정 분류는 '글 전체에 값 하나', 품사 태깅은 '단어마다 값 하나', 번역은 '새로운 글 생성'에 해당합니다."
+      },
+      {
+        question: "전제 \"민수는 아침에 학교까지 뛰어갔다\"가 주어졌을 때, 자연어 추론(NLI) 관점에서 두 문장의 관계에 대한 설명으로 올바른 것은?",
+        options: [
+          "\"민수는 지각할까 봐 걱정했다\"는 전제만으로는 알 수 없어 중립이다.",
+          "\"민수는 지각할까 봐 걱정했다\"는 전제가 사실이면 반드시 사실이므로 함의이다.",
+          "\"민수는 학교에 갔다\"는 전제와 반대되는 모순이다.",
+          "\"민수는 하루 종일 집에 있었다\"는 전제만으로는 알 수 없어 중립이다."
+        ],
+        answer: "\"민수는 지각할까 봐 걱정했다\"는 전제만으로는 알 수 없어 중립이다.",
+        explanation: "운동 삼아 뛰었을 수도 있으므로 전제만으로 걱정했다고 단정할 수 없어 '중립(Neutral)'입니다."
+      },
+      {
+        question: "개체명 인식(NER)을 풀 때, 토큰 기반 BIO 태깅 방식과 비교한 스팬 기반(Span-based) 방식의 특징으로 가장 적절한 것은?",
+        options: [
+          "겹쳐 있는 개체명을 표현할 수 있지만 판단해야 할 후보가 크게 늘어난다.",
+          "판단 횟수가 글의 길이와 정확히 비례해 항상 더 빠르다.",
+          "글자마다 태그를 하나만 붙이므로 겹친 이름을 나타낼 수 없다.",
+          "한국어 조사가 붙어도 토큰 단위와 무관하게 무조건 B 태그 하나로 끝난다."
+        ],
+        answer: "겹쳐 있는 개체명을 표현할 수 있지만 판단해야 할 후보가 크게 늘어난다.",
+        explanation: "'서울대'와 '서울대병원'처럼 겹친 구간을 모두 후보로 다룰 수 있는 대신, 가능한 구간 수가 길이의 제곱에 가깝게 늘어납니다."
+      },
+      {
+        question: "문서에서 요약문을 생성했을 때, 원본 숫자가 요약문에 모두 포함되어 있는지 확인하는 규칙 기반 검사의 한계로 가장 적절한 것은?",
+        options: [
+          "숫자는 그대로 유지된 채 방향이나 맥락이 정반대로 바뀐 오류는 잡지 못한다.",
+          "원본에 없는 잘못된 숫자가 들어간 오류조차 전혀 잡을 수 없다.",
+          "파이썬의 정규표현식으로는 숫자를 추출할 수 없다.",
+          "요약문이 원본보다 짧아지면 항상 오류로 판정한다."
+        ],
+        answer: "숫자는 그대로 유지된 채 방향이나 맥락이 정반대로 바뀐 오류는 잡지 못한다.",
+        explanation: "'15% 늘었다'를 '15% 줄었다'로 바꿔도 숫자 집합은 같기 때문에 규칙 검사를 통과해 버립니다."
+      },
+      {
+        question: "회사 문서 기반 질의응답 시스템을 '찾기 → 읽기 → 쓰기' 세 단계로 나누었을 때, 각 단계의 성공 확률이 서로 독립적으로 90%라면 전체 통과 확률과 시사점으로 가장 적절한 것은?",
+        options: [
+          "약 72.9%로 떨어지며, 앞 단계의 실수가 뒤로 이어지는 오류 전파를 고려해야 한다.",
+          "각 단계가 모두 90%이므로 전체 통과 확률도 90%로 유지된다.",
+          "세 단계를 합치면 보완 효과가 생겨 99% 이상으로 올라간다.",
+          "단계는 무조건 많게 나눌수록 전체 성공 확률이 높아진다."
+        ],
+        answer: "약 72.9%로 떨어지며, 앞 단계의 실수가 뒤로 이어지는 오류 전파를 고려해야 한다.",
+        explanation: "0.9 × 0.9 × 0.9 = 0.729(72.9%)입니다. 단계를 너무 많이 나누면 오류 전파로 전체 성능이 크게 떨어집니다."
+      },
+      {
+        question: "감정 분류 규칙을 평가한 결과 '기본'은 100%, '부정 표현'은 50%, '다른 표현'과 '의견이 둘'은 0%였지만, 실제 데이터 100개 중 90개가 '기본'이라 전체 정확도가 93%로 나왔다. 이 사례가 보여 주는 가장 중요한 교훈은?",
+        options: [
+          "드물지만 중요한 실패 유형은 전체 평균 점수에 가려지므로 능력별로 따로 측정해야 한다.",
+          "전체 정확도가 90%를 넘으면 모든 능력에서 실용 수준에 도달한 것이다.",
+          "부정 표현과 다른 표현은 전체 데이터에서 비중이 적으므로 평가에서 빼는 것이 좋다.",
+          "테스트 데이터는 무조건 기본 문장으로만 구성해야 공정하다."
+        ],
+        answer: "드물지만 중요한 실패 유형은 전체 평균 점수에 가려지므로 능력별로 따로 측정해야 한다.",
+        explanation: "전체 평균 93%만 보면 훌륭해 보이지만, '의견이 둘'인 문장에서는 0%로 항상 실패하는 약점이 가려집니다."
+      },
+      {
+        question: "NLP 문제 해결 방법의 변화 과정에서 '사전 학습(Pre-training) + 미세 조정(Fine-tuning)' 방식이 기존 딥러닝 방식에 비해 크게 개선한 점은 무엇인가?",
+        options: [
+          "정답이 없는 대량의 글로 언어를 먼저 배워 task마다 필요한 정답 데이터가 줄었다.",
+          "단어의 순서를 무시하고 글자 수만 세도록 만들어 계산량을 없앴다.",
+          "사람이 모든 문법 규칙을 직접 코드로 작성하지 않아도 되게 한 최초의 방법이다.",
+          "문제가 바뀌어도 미세 조정 없이 항상 똑같은 가중치로 모든 task를 완벽히 푼다."
+        ],
+        answer: "정답이 없는 대량의 글로 언어를 먼저 배워 task마다 필요한 정답 데이터가 줄었다.",
+        explanation: "대량의 텍스트로 언어 자체를 먼저 학습(Pre-training)한 뒤, 각 task에 맞게 소량의 데이터로 조정(Fine-tuning)합니다."
+      },
+      {
+        question: "자신만의 NLP task와 테스트 데이터를 설계할 때 지켜야 할 원칙으로 가장 적절한 것은?",
+        options: [
+          "모델의 출력을 확인하기 전에 테스트 문장의 정답을 미리 정해 두어야 한다.",
+          "모델 결과를 먼저 본 뒤 그에 맞춰 정답을 정해야 객관적이다.",
+          "정답을 정하기 애매한 문장은 테스트에서 모두 삭제한다.",
+          "능력별로 문장을 1개씩만 만들어도 충분하다."
+        ],
+        answer: "모델의 출력을 확인하기 전에 테스트 문장의 정답을 미리 정해 두어야 한다.",
+        explanation: "결과를 먼저 보면 그 결과에 끌려 정답을 정하는 기준점 편향(Anchoring Bias)이 생기기 때문입니다."
+      }
+    ];
+
+    let currentQuestions = [];
+    let currentIndex = 0;
+    let score = 0;
+    let wrongQuestions = [];
+
+    const quizView = document.getElementById("quiz-view");
+    const resultView = document.getElementById("result-view");
+    const progressText = document.getElementById("progress-text");
+    const progressFill = document.getElementById("progress-fill");
+    const questionEl = document.getElementById("question");
+    const optionsEl = document.getElementById("options");
+    const feedbackEl = document.getElementById("feedback");
+    const nextBtn = document.getElementById("next-btn");
+    const scoreText = document.getElementById("score-text");
+    const resultMsg = document.getElementById("result-msg");
+    const retryWrongBtn = document.getElementById("retry-wrong-btn");
+    const restartBtn = document.getElementById("restart-btn");
+    const wrongList = document.getElementById("wrong-list");
+    const wrongItemsContainer = document.getElementById("wrong-items-container");
+
+    function shuffle(array) {
+      const arr = array.slice();
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function startQuiz(questions) {
+      currentQuestions = shuffle(questions);
+      currentIndex = 0;
+      score = 0;
+      wrongQuestions = [];
+      quizView.style.display = "block";
+      resultView.style.display = "none";
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const item = currentQuestions[currentIndex];
+      const total = currentQuestions.length;
+
+      progressText.textContent = `${currentIndex + 1} / ${total}`;
+      progressFill.style.width = `${((currentIndex) / total) * 100}%`;
+      questionEl.textContent = `Q${currentIndex + 1}. ${item.question}`;
+
+      optionsEl.innerHTML = "";
+      feedbackEl.style.display = "none";
+      feedbackEl.className = "feedback";
+      nextBtn.style.display = "none";
+
+      const shuffledOptions = shuffle(item.options);
+      shuffledOptions.forEach((opt) => {
+        const btn = document.createElement("button");
+        btn.className = "option-btn";
+        btn.textContent = opt;
+        btn.onclick = () => selectAnswer(btn, opt, item);
+        optionsEl.appendChild(btn);
+      });
+    }
+
+    function selectAnswer(selectedBtn, chosenText, item) {
+      const allBtns = optionsEl.querySelectorAll(".option-btn");
+      allBtns.forEach((b) => {
+        b.disabled = true;
+        if (b.textContent === item.answer) {
+          b.classList.add("correct");
+        }
+      });
+
+      const isCorrect = chosenText === item.answer;
+      if (isCorrect) {
+        score++;
+        feedbackEl.classList.add("is-correct");
+        feedbackEl.innerHTML = `<strong>정답입니다!</strong>${item.explanation}`;
+      } else {
+        selectedBtn.classList.add("wrong");
+        wrongQuestions.push(item);
+        feedbackEl.classList.add("is-wrong");
+        feedbackEl.innerHTML = `<strong>오답입니다.</strong>${item.explanation}`;
+      }
+
+      feedbackEl.style.display = "block";
+      nextBtn.textContent = currentIndex === currentQuestions.length - 1 ? "결과 보기" : "다음 문제";
+      nextBtn.style.display = "inline-block";
+    }
+
+    nextBtn.onclick = () => {
+      currentIndex++;
+      if (currentIndex < currentQuestions.length) {
+        renderQuestion();
+      } else {
+        showResult();
+      }
+    };
+
+    function showResult() {
+      progressFill.style.width = "100%";
+      quizView.style.display = "none";
+      resultView.style.display = "block";
+
+      const total = currentQuestions.length;
+      const pct = Math.round((score / total) * 100);
+      scoreText.textContent = `${score} / ${total} (${pct}점)`;
+
+      if (wrongQuestions.length === 0) {
+        resultMsg.textContent = "만점입니다! 모든 개념을 완벽히 이해하셨어요.";
+        retryWrongBtn.style.display = "none";
+        wrongList.style.display = "none";
+      } else {
+        resultMsg.textContent = `${wrongQuestions.length}문항을 틀렸습니다. 아래 오답 노트를 확인하거나 다시 풀어보세요.`;
+        retryWrongBtn.style.display = "inline-block";
+        wrongList.style.display = "block";
+        wrongItemsContainer.innerHTML = "";
+        wrongQuestions.forEach((item, idx) => {
+          const div = document.createElement("div");
+          div.className = "wrong-item";
+          div.innerHTML = `
+            <div class="q">${idx + 1}. ${item.question}</div>
+            <div class="a">정답: ${item.answer}</div>
+            <div class="e">해설: ${item.explanation}</div>
+          `;
+          wrongItemsContainer.appendChild(div);
+        });
+      }
+    }
+
+    retryWrongBtn.onclick = () => startQuiz(wrongQuestions);
+    restartBtn.onclick = () => startQuiz(ALL_QUESTIONS);
+
+    startQuiz(ALL_QUESTIONS);
+  </script>
+</body>
+</html>
